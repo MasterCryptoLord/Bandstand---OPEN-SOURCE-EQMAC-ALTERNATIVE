@@ -286,7 +286,7 @@ private func db(_ x: Double) -> Double { 20 * log10(max(x, 1e-12)) }
             y += rig.run(l: x).l
         }
         let step: Double = 2 * Double.pi * 200 / 48000
-        let bend = (2..<y.count).map { abs(Double(y[$0] - 2 * y[$0 - 1] + y[$0 - 2])) }.max()!
+        let bend = sharpestBend(y)
         #expect(bend < 0.1 * step * step * 15, "sharpest bend \(bend)")
     }
 

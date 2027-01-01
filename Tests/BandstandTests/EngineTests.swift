@@ -57,6 +57,17 @@ final class Rig {
 func sine(_ f: Double, _ fs: Double, _ n: Int, amp: Double = 0.1) -> [Float] {
     (0..<n).map { Float(amp * sin(2 * .pi * f * Double($0) / fs)) }
 }
+/// The largest second difference, which a click makes jump. Written out plainly so older compilers can follow it.
+func sharpestBend(_ y: [Float]) -> Double {
+    var worst: Float = 0
+    for i in 2..<y.count {
+        let before: Float = y[i - 1] - y[i - 2]
+        let after: Float = y[i] - y[i - 1]
+        worst = max(worst, abs(after - before))
+    }
+    return Double(worst)
+}
+
 /// Level of one frequency in dB relative to `amp`, measured over the second half.
 func level(_ x: [Float], _ f: Double, _ fs: Double, amp: Double = 0.1) -> Double {
     let half = x.count / 2
@@ -130,7 +141,7 @@ func level(_ x: [Float], _ f: Double, _ fs: Double, amp: Double = 0.1) -> Double
         rig.set([], instantly: false)
         let y2 = rig.run(l: x).l
         for y in [y1, y2] {
-            let worst = (2..<y.count).map { abs(Double(y[$0] - 2 * y[$0 - 1] + y[$0 - 2])) }.max()!
+            let worst = sharpestBend(y)
             #expect(worst < quiet * 8, "second difference \(worst) vs \(quiet)")
         }
         #expect(abs(level(y1, 200, 48000) - 12) < 0.2)
