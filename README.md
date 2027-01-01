@@ -98,17 +98,12 @@ Every effect is independent, so any mix of them works.
 
 Many Mac equalizers install a virtual audio device and route your sound through it. Bandstand uses **Core Audio process taps**, which Apple added in macOS 14, so there is nothing to install in your system.
 
-```mermaid
-flowchart LR
-    A["🎵 Your apps"] -->|Core Audio tap| B["App volumes"]
-    B --> C["Slowed"]
-    C --> D["Equalizer"]
-    D --> E["Reverb, Room, 3D"]
-    E --> F["Bass"]
-    F --> G["Balance, width, boost"]
-    G --> H["Clip guard"]
-    H --> I["🎧 Your headphones"]
-```
+<div align="center">
+
+🎵 **Your apps** → App volumes → Slowed → Equalizer → Reverb, Room, 3D<br>
+→ Bass → Balance, width, boost → Clip guard → **Your headphones** 🎧
+
+</div>
 
 1. macOS hands Bandstand each app's sound and mutes the original, so you never hear it twice.
 2. A real-time engine in C++ shapes it. It never waits on a lock or asks for memory while audio is playing, which is how clicks and dropouts are avoided.

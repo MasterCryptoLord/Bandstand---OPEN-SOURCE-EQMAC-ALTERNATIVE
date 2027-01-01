@@ -152,19 +152,21 @@ private func db(_ x: Double) -> Double { 20 * log10(max(x, 1e-12)) }
     }
 
     /// Third-octave tone of a centred sound: a room colours a little, but must not hollow it out.
+    /// Measured with a click, because short bursts of noise vary by a few dB on their own.
     @Test(arguments: rooms) func roomsDoNotSpoilTheTone(room: bs_room) {
-        var g = SystemRandomNumberGenerator()
-        let x = (0..<192_000).map { _ in Float.random(in: -0.2...0.2, using: &g) }
+        var x = [Float](repeating: 0, count: 480_000)
+        x[0] = 0.5
         let rig = Rig()
         rig.set(room: room, mix: 0.7)
         let y = rig.run(l: x).l
         func bandLevel(_ s: [Float], _ f: Double) -> Double {
             let b = Rig()
             b.set([Band(type: .bandPass, frequency: f, q: 4.3), Band(type: .bandPass, frequency: f, q: 4.3)])
-            return db(rms(b.run(l: s).l[96000...]))
+            return db(rms(b.run(l: s).l[0...]))
         }
         for f in [125.0, 250, 500, 1000, 2000, 4000] {
             let change = bandLevel(y, f) - bandLevel(x, f)
+            print("tone: room \(room.rawValue), \(f) Hz \(change)")
             #expect(abs(change) < 4.5, "\(f) Hz changes by \(change) dB")
         }
     }
